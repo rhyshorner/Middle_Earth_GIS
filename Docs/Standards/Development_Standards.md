@@ -162,7 +162,7 @@ docs/chunk-architecture
  - The remaining text is a short human-readable description of the work being performed.
 This approach scales better for large collaborative projects because a single contribution may involve multiple datasets, files, or systems that would not fit cleanly into a dataset-specific branch structure.
 
-The final branching strategy will be reviewed during Phase 6 – Community Edition.
+The final branching strategy will be reviewed during [Phase 7 — Community Edition](../GIS/DevelopmentRoadmap.md#phase-7--community-edition).
 
 Terrain:
 

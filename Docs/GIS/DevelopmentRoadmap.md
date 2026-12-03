@@ -1,10 +1,14 @@
-# DevelopmentRoadmap.md
+# Development roadmap
 
 ## Purpose
 
-Define the long-term development roadmap for Middle_Earth_GIS.
+This roadmap summarises the [detailed development plan](../Middle_Earth_GIS_Development_Plan.md). Phase numbers follow that plan. The milestones and exit criteria below describe planned outcomes.
 
-The roadmap describes platform evolution rather than implementation details.
+## Current status
+
+**Phase 2 — Terrain Technology is the current technical milestone.** The repository contains a terrain-streaming prototype that selects between two procedural datasets on a shared tile grid. The experimental GIS core already provides in-memory feature models and point queries. Terrain import, editing, and export remain planned. Standalone launch still needs player data packaging and verification. See the [architecture overview](../Architecture/Overview.md) for the implemented scope.
+
+The professional portfolio documentation work is separate from the technical milestones.
 
 ---
 
@@ -41,7 +45,7 @@ Establish the core architectural foundations.
 
 - CoordinateSystem.md
 - ChunkSystem.md
-- TerrainArchitecture.md
+- [Terrain data system](TerrainDataSystem.md)
 - Terrain loading
 - Terrain saving
 - Chunk streaming
@@ -116,13 +120,15 @@ Build a complete terrain workflow.
 1m
 ```
 
-### Authoritative Rule
+### Planned terrain authority
 
 ```text
 Highest Resolution Available
 =
 Authoritative Truth
 ```
+
+The current prototype checks datasets in manifest priority order. The two supplied manifests give the finer dataset the higher priority.
 
 ---
 
@@ -172,7 +178,40 @@ Create tools for editing world datasets.
 
 ---
 
-# Phase 5 — Vertical Worlds
+# Phase 5 — Atlas Generation
+
+## Goal
+
+Generate maps directly from GIS datasets.
+
+### Deliverables
+
+- Political maps
+- Topographic maps
+- Road maps
+- River maps
+- Settlement maps
+- Atlas generation framework
+- Export pipeline
+
+### Exit Criteria
+
+- Complete atlases generated automatically
+- Atlas generation independent of Unity
+
+### Core Principle
+
+```text
+GIS Data
+    ↓
+Atlas Generation
+    ↓
+Maps
+```
+
+---
+
+# Phase 6 — Vertical Worlds
 
 ## Goal
 
@@ -203,7 +242,7 @@ Location
 
 ---
 
-# Phase 6 — Community Edition
+# Phase 7 — Community Edition
 
 ## Goal
 
@@ -221,39 +260,6 @@ Transform the project into a community platform.
 
 - New contributors can participate successfully
 - Community-created worlds supported
-
----
-
-# Phase 7 — Atlas Generation
-
-## Goal
-
-Generate maps directly from GIS datasets.
-
-### Deliverables
-
-- Political maps
-- Topographic maps
-- Road maps
-- River maps
-- Settlement maps
-- Atlas generation framework
-- Export pipeline
-
-### Exit Criteria
-
-- Complete atlases generated automatically
-- Atlas generation independent of Unity
-
-### Core Principle
-
-```text
-GIS Data
-    ↓
-Atlas Generation
-    ↓
-Maps
-```
 
 ---
 
@@ -317,22 +323,3 @@ Transform the platform into a general-purpose world GIS system.
 
 - Platform functions without Middle-earth
 - New worlds can be created without code changes
-
----
-
-# Current Focus
-
-Current development priorities:
-
-1. Coordinate System
-2. Chunk System
-3. Terrain Architecture
-4. Dataset Architecture
-5. Terrain Streaming
-6. Terrain Editing
-
-Current Phase:
-
-```text
-Phase 2 — Terrain Technology
-```

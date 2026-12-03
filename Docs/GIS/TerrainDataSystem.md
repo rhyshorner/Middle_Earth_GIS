@@ -1,4 +1,6 @@
-# TerrainArchitecture.md
+# Terrain data system
+
+This document describes the terrain system's design goals. The [architecture overview](../Architecture/Overview.md) covers the implemented priority resolver and terrain pipeline.
 
 ## Purpose
 

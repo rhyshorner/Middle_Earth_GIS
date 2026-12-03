@@ -6,6 +6,8 @@ Define the Phase 2 authoritative internal representation for terrain data.
 
 Terrain data is stored as engine-independent GIS raster datasets. Unity runtime meshes, colliders, materials, and scene objects are consumers of this data and must never become the authoritative terrain source.
 
+The schema examples and requirements below describe the design target. See [Current implementation](#current-implementation) for the fields and behavior in the committed fixtures.
+
 ---
 
 ## Architectural Position
@@ -201,12 +203,13 @@ Key files:
 - `TerrainConstants.cs`
 - `TerrainChunkLoader.cs`
 - `TerrainChunkRenderer.cs`
-- `GenerateTestTerrain.cs`
+- `Generate1mTestTerrain.cs`
+- `Generate256mTestTerrain.cs`
 
-The sample dataset is stored under:
+The two sample datasets are stored under:
 
 ```text
 UnityProject/Fantasy_World_GIS/Assets/Data/Terrain/
 ```
 
-with `MiddleEarth_1m_Test.manifest.json` and `Chunk_*.json` tile metadata files.
+Each dataset folder contains its own `manifest.json`, `Chunk_*.json` tile metadata files, and corresponding `terrain_*.bin` files. The checked-in manifests and metadata use `ResolutionMeters`. Tile metadata uses `ChunkId`, `ChunkX`, and `ChunkY`. The renderer derives vertex spacing from the sample count and the fixed 256 m footprint. The binary loader uses native byte order, which matches the little-endian fixtures on little-endian hosts. See the [architecture overview](../Architecture/Overview.md) for discovery, priority selection, and validation details.

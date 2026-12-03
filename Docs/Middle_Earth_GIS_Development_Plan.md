@@ -1,3 +1,7 @@
+# Middle_Earth_GIS development plan
+
+The phases below describe intended deliverables and completion criteria. See the [development roadmap](GIS/DevelopmentRoadmap.md#current-status) for the current technical milestone and the [architecture overview](Architecture/Overview.md) for the implemented scope.
+
 # Phase -1 – Project Setup
 
 ## Goal
@@ -2228,7 +2232,7 @@ Navigation systems should support exploration at multiple scales.
 
 ### Purpose
 
-Integrate Phase 5 vertical world systems into runtime exploration.
+Integrate Phase 6 vertical world systems into runtime exploration.
 
 Users must be able to move between surface and interior layers seamlessly.
 

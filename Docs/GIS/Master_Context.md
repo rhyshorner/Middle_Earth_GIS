@@ -231,6 +231,8 @@ Runtime worlds are generated from datasets.
 
 # Development Roadmap
 
+See the [development roadmap](DevelopmentRoadmap.md#current-status) for the current technical milestone and the [detailed plan](../Middle_Earth_GIS_Development_Plan.md) for milestone scope.
+
 ## Phase 0
 
 Foundation Architecture
@@ -279,15 +281,15 @@ World Editor
 
 ## Phase 5
 
-Vertical Worlds
+Atlas Generation
 
 ## Phase 6
 
-Community Edition
+Vertical Worlds
 
 ## Phase 7
 
-Atlas Generation
+Community Edition
 
 ## Phase 8
 
@@ -303,26 +305,9 @@ Beyond Middle-earth
 
 ---
 
-# Current Development Focus
+# Long-term simulation scope
 
-Current priorities:
-
-1. Coordinate System
-2. Chunk System
-3. Terrain Schema
-4. Terrain Loading
-5. Terrain Saving
-6. Chunk Streaming
-7. Basic Editing Tools
-
-Not currently in scope:
-
-- NPC simulation
-- Economy simulation
-- Quest generation
-- Living-world systems
-
-These systems should only be developed after the GIS foundation is proven.
+NPC and economy simulation, quest generation, and other living-world systems remain optional work after the GIS foundation is proven.
 
 ---
 
@@ -348,7 +333,7 @@ Detailed architecture specifications are maintained separately.
 ```text
 CoordinateSystem.md
 ChunkSystem.md
-TerrainArchitecture.md
+TerrainDataSystem.md
 DatasetArchitecture.md
 GISFeatureArchitecture.md
 RegionArchitecture.md
@@ -359,20 +344,16 @@ DevelopmentRoadmap.md
 
 ---
 
-# Current Status
-
-The project is transitioning from Foundation Architecture into the GIS Core phase.
-
-The following architectural decisions are established:
+# Architecture foundations
 
 - Global coordinate system
-- Fixed 256m chunk grid
+- Fixed 256 m chunk grid
 - Multi-resolution terrain architecture
-- Powers-of-two terrain hierarchy
-- Highest-resolution-wins authority model
-- Engine-independent GIS foundation
+- Planned powers-of-two terrain hierarchy
+- Planned highest-resolution terrain authority
+- Engine-independent GIS foundation as a design goal
 
-Current work is focused on building reusable GIS systems before higher-level gameplay or simulation systems.
+See the [architecture overview](../Architecture/Overview.md) for current dataset selection, rendering, and GIS behavior.
 
 ---
 

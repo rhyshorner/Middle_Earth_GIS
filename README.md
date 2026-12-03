@@ -1,6 +1,74 @@
 # Middle_Earth_GIS
-Building a digital Middle-earth GIS: terrain, settlements, roads, regions, history, and lore represented as interconnected geospatial data.
 
-Middle_Earth_GIS is an experimental GIS-inspired platform built in Unity that aims to represent the world of Middle-earth as structured geospatial data.
-The project combines terrain visualization, map layers, settlements, roads, regions, lore locations, historical events, and community-contributed datasets into a searchable and extensible world model.
-The long-term goal is to create a platform that functions similarly to a real-world GIS system while remaining faithful to Tolkien's legendarium.
+Middle_Earth_GIS is a Unity prototype that streams multi-resolution terrain as a fly camera moves across a shared 256 m tile grid. It uses procedural elevation data to demonstrate how a sparse, detailed dataset can supplement broad, coarse coverage.
+
+The long-term vision is a digital Middle-earth GIS that represents terrain, settlements, roads, regions, history, and lore as interconnected, searchable geospatial data.
+
+## Project status
+
+- **Implemented terrain demo.** Camera-driven tile loading and unloading, priority-based dataset selection, and runtime generation of terrain meshes and colliders.
+- **Experimental GIS core.** C# feature and dataset models, ID registries, basic validation, and in-memory point queries by bounding box or distance. These APIs are separate from the fly-through.
+- **Roadmap.** Interactive map layers, a persistent world database, a world editor, atlas generation, and community-contributed datasets. See the [development roadmap](Docs/GIS/DevelopmentRoadmap.md).
+
+## Technology stack
+
+The project uses C# and [Unity 6.4, version 6000.4.9f1](UnityProject/Fantasy_World_GIS/ProjectSettings/ProjectVersion.txt). Terrain renders with Universal Render Pipeline (URP) 17.4.0. The project declares Input System 1.19.0 and Unity Test Framework 1.6.0. The fly camera uses Unity's legacy keyboard and mouse input API. Terrain metadata uses JSON, and height samples use raw binary UInt16 files. See the [package manifest](UnityProject/Fantasy_World_GIS/Packages/manifest.json).
+
+## Run the terrain demo in Unity
+
+1. Open `UnityProject/Fantasy_World_GIS` with Unity `6000.4.9f1`.
+2. Let Unity resolve the project packages.
+3. In the Project window, open `Assets/Scenes/StartupScene.unity` and press **Play**.
+
+The terrain fixtures are included. Green marks the 1 m dataset and red marks the 256 m dataset.
+
+| Control | Action |
+| --- | --- |
+| Mouse | Look |
+| W, A, S, D | Fly forward, left, backward, and right |
+| Space / Left Ctrl | Ascend / descend |
+| Left Shift | Fly faster |
+| R | Reset the camera position |
+
+The walkthrough is based on the committed scene and source. Editor Play Mode still needs a fresh-checkout verification.
+
+## Terrain architecture
+
+Each tile covers 256 m × 256 m. The two datasets use the same coordinates and tile footprint with different sample densities.
+
+| Dataset | Sample spacing | Samples per tile | Tiles | Priority |
+| --- | ---: | ---: | ---: | ---: |
+| Fine | 1 m | 257 × 257 | 10 | 100 |
+| Coarse | 256 m | 2 × 2 | 400 | 1 |
+
+At startup the dataset registry discovers manifests and indexes tile coordinates. When the camera crosses a grid boundary, the streamer updates the desired tile set. For a new tile, the resolver chooses the highest-priority dataset whose coverage bounds and tile index match. The coarse dataset supplies tiles where fine data is absent, when coarse coverage is available.
+
+```mermaid
+flowchart TD
+    Files["Terrain manifests and tile filenames"] --> Registry["Discovery and tile index"]
+    Camera["Fly camera position"] --> Stream["Terrain streaming"]
+    Stream -->|Load or unload tiles| Manager["Chunk manager"]
+    Registry --> Resolver["Dataset resolver"]
+    Manager -->|Resolve requested tile| Resolver
+    Resolver -->|Return selected dataset| Manager
+    Manager --> Loader["Load JSON and binary heights"]
+    Loader -->|Return tile data| Manager
+    Manager --> Renderer["Create terrain object"]
+    Renderer --> Mesh["Generate mesh from samples"]
+    Mesh -->|Return mesh| Renderer
+    Renderer --> Output["Assign mesh, collider, and material"]
+```
+
+See the [architecture overview](Docs/Architecture/Overview.md), [coordinate system](Docs/GIS/CoordinateSystem.md), [terrain data format](Docs/GIS/TerrainRepresentation.md), and [project vision](Docs/GIS/Master_Context.md).
+
+The [engineering case study](Docs/Portfolio/CASE_STUDY.md) examines the terrain design and a measured mixed-resolution seam.
+
+## Known limitations
+
+- Mixed-resolution tile edges have no seam stitching. The committed samples show a 20 m edge-height mismatch at one fine/coarse boundary.
+- Tile file reads, mesh generation, and collider setup run synchronously. Runtime performance has yet to be measured.
+- The committed player build list enables `SampleScene`. A standalone terrain demo needs `StartupScene` and a way to package the raw height files and JSON metadata.
+
+## License and asset provenance
+
+See the [MIT License](LICENSE) for the project software and associated documentation. The terrain fixtures are procedural and carry source information in their manifests. The Unity project includes URP template assets. Unity materials and Tolkien-related intellectual property are subject to their applicable terms and rights.

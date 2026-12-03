@@ -1,7 +1,31 @@
-High-level architecture of the Middle_Earth_GIS platform.
+# Architecture overview
 
-Contains:
-- System architecture
-- Data architecture
-- GIS layer relationships
-- Engine independence principles
+The repository contains a Unity terrain-streaming demonstration and an experimental C# GIS core. This overview describes the committed implementation. The [development roadmap](../GIS/DevelopmentRoadmap.md) records the broader platform design and milestone status.
+
+## Coordinate model
+
+The [coordinate specification](../GIS/CoordinateSystem.md) and [origin decision](../Decisions/ADR-001-World-Origin.md) define a local planar grid in metres with a south-west origin. GIS X increases east and GIS Y increases north. The terrain renderer maps east, elevation, and north to Unity's X, Y, and Z. GIS point coordinates and query bounds use doubles. Terrain bounds and Unity positions use floats.
+
+Tile indices are derived by taking the floor of each horizontal coordinate divided by 256. For example, GIS position `(768, 768)` is the south-west corner of tile `(3, 3)`. A tile occupies 256 m × 256 m at either sample spacing. The renderer positions a tile at its effective bounds minimum and distributes the mesh vertices across the fixed footprint.
+
+## Terrain demonstration
+
+[StartupScene](../../UnityProject/Fantasy_World_GIS/Assets/Scenes/StartupScene.unity) links the fly camera, streaming component, and chunk manager. Its terrain material distinguishes fine and coarse datasets with green and red debug colours.
+
+1. **Discover.** In `Awake`, the chunk manager loads terrain datasets. The registry scans the immediate subfolders of `Application.dataPath/Data/Terrain` for `manifest.json`, indexes coordinates parsed from `Chunk_*.json` filenames in a set per dataset, and sorts datasets by descending priority. [Chunk manager](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/TerrainChunkManager.cs) · [Dataset registry](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/TerrainDatasetRegistry.cs)
+2. **Stream.** The fly camera submits its position to the streaming component. On a grid-cell change, the streamer compares a square of desired coordinates with the manager's loaded set and requests loads and unloads. The scene uses a radius of 12 tiles in each horizontal direction. [Fly camera](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Debugging/FlyCameraController.cs) · [Streaming component](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/TerrainStreamingSystem.cs)
+3. **Resolve.** For a requested coordinate, the resolver checks whether the tile origin lies within each dataset's coverage bounds and whether its coordinate is indexed. The first eligible dataset wins. Missing fine entries fall back to coarse data when available. If no dataset matches, no tile is loaded. This rule uses the manifest's priority field. The included 1 m dataset has priority 100 and the 256 m dataset has priority 1. [Dataset resolver](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/TerrainDatasetResolver.cs) · [Bounds check](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/TerrainBounds.cs)
+4. **Load.** The manager loads the selected tile JSON and its referenced binary heightmap. The loader checks the dataset type, dimensions, positive resolution, height format, and sample count. Selection precedes binary validation, so a failed load has no automatic retry with a lower-priority dataset. [Chunk loader](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/TerrainChunkLoader.cs) · [Heightmap loader](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/HeightmapLoader.cs)
+5. **Render.** The manager passes the tile to the renderer, which calls the mesh generator. The generator builds vertices, UVs, and indexed triangles, then recalculates normals and bounds. The renderer assigns the mesh to a filter and collider, applies a debug material colour for the two fixtures, and positions the object in Unity world space. [Chunk renderer](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/TerrainChunkRenderer.cs) · [Mesh generator](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/TerrainMeshGenerator.cs)
+
+The [committed terrain fixtures](../../UnityProject/Fantasy_World_GIS/Assets/Data/Terrain) contain 400 coarse tiles with 2 × 2 samples and ten fine tiles with 257 × 257 samples. The fine dataset includes a 3 × 3 group and an isolated tile at `(13, 13)`. The manifest bounds are a coverage envelope, and the tile index determines which coordinates are present. The fixtures identify their source as procedural terrain. The two generators sample Perlin noise in world coordinates and write manifests, tile JSON, and binary heights. [1 m generator](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/Generate1mTestTerrain.cs) · [256 m generator](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/Terrain/Generate256mTestTerrain.cs) · [Terrain representation](../GIS/TerrainRepresentation.md)
+
+The terrain workflow targets Editor Play Mode. The committed build scene list enables `SampleScene`, and the project has no tracked build step for the loose terrain files expected at `Application.dataPath/Data/Terrain`. [Build settings](../../UnityProject/Fantasy_World_GIS/ProjectSettings/EditorBuildSettings.asset)
+
+## Experimental GIS core
+
+The GIS core defines datasets, features, schema versions, and string attributes. In-memory registries support lookups by ID for datasets, features, and asset definitions. Basic validators report missing dataset and feature IDs. Road and river types exist, with point geometry as the current concrete geometry. [Core models](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/GIS/Core) · [Registries](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/GIS/Registries) · [Validation](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/GIS/Validation) · [Point geometry](../../UnityProject/Fantasy_World_GIS/Assets/GIS/Coordinates/PointGeometry.cs)
+
+Queries scan an in-memory dataset by feature type, attribute name, inclusive bounding box, or Euclidean radius. The spatial queries operate on points. The JSON adapter uses Unity's `JsonUtility` for dataset header fields. Full feature and geometry persistence are still roadmap work. [Query service](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/GIS/Queries/DatasetQueryService.cs) · [Serializable dataset](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/GIS/Serialization/SerializableDataset.cs) · [JSON adapter](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/GIS/Serialization/JsonDatasetSerializer.cs)
+
+The integration component constructs hand-authored settlement fixtures and logs query results. It is separate from `StartupScene`, which has no GIS search interface or vector overlays. [GIS integration component](../../UnityProject/Fantasy_World_GIS/Assets/Scripts/GIS/Integration/GisCoreIntegrationTest.cs)
