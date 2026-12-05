@@ -2,6 +2,19 @@
 
 Use this checklist for the portfolio images and the [engineering case study](CASE_STUDY.md). The captures are pending.
 
+## Fresh-clone verification
+
+- [ ] Clone the GitHub repository into a new folder and record the commit SHA.
+  Open the nested Unity project in `6000.4.9f1`. Wait for package resolution
+  and asset import to finish without package or compiler errors.
+  [README walkthrough](../../README.md#run-the-terrain-demo-in-unity)
+- [ ] Open `Assets/Scenes/StartupScene.unity` and press **Play** using the
+  committed terrain fixtures. In the Console, confirm 10 fine chunks and 400
+  coarse chunks register and both datasets load tiles.
+- [ ] In Game view, confirm green fine terrain and red coarse terrain. Fly
+  across a tile boundary, check that chunks load and unload, and press `R` to
+  reset the camera position. Check the Console for terrain-loading errors.
+
 ## Setup
 
 - [ ] Open `StartupScene` in the pinned Unity Editor and enter Play Mode using the [README walkthrough](../../README.md#run-the-terrain-demo-in-unity).

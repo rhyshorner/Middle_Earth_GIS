@@ -16,11 +16,21 @@ The project uses C# and [Unity 6.4, version 6000.4.9f1](UnityProject/Fantasy_Wor
 
 ## Run the terrain demo in Unity
 
-1. Open `UnityProject/Fantasy_World_GIS` with Unity `6000.4.9f1`.
-2. Let Unity resolve the project packages.
-3. In the Project window, open `Assets/Scenes/StartupScene.unity` and press **Play**.
+1. In Unity Hub, add the clone's nested `UnityProject/Fantasy_World_GIS` folder.
+   It contains `Assets`, `Packages`, and `ProjectSettings`. Open it with Unity
+   `6000.4.9f1`.
+2. Wait for Unity to finish resolving packages and importing assets. Check
+   the Console for compilation errors before continuing.
+3. In Unity's Project window, double-click `Assets/Scenes/StartupScene.unity`.
+   Confirm **StartupScene** is open in the Hierarchy, then press **Play**.
+   `SampleScene` is a Unity template scene and does not contain the terrain demo.
 
-The terrain fixtures are included. Green marks the 1 m dataset and red marks the 256 m dataset.
+The synthetic terrain fixtures are committed under `Assets/Data/Terrain`. No
+terrain generation is required. Green marks the 1 m dataset and red marks the
+256 m dataset.
+
+The fly camera uses Unity's legacy Input API. The project already has **Active
+Input Handling** set to **Both** in **Edit > Project Settings > Player**.
 
 | Control | Action |
 | --- | --- |
@@ -30,7 +40,8 @@ The terrain fixtures are included. Green marks the 1 m dataset and red marks the
 | Left Shift | Fly faster |
 | R | Reset the camera position |
 
-The walkthrough is based on the committed scene and source. Editor Play Mode still needs a fresh-checkout verification.
+For the first Editor run, use the portfolio
+[fresh-clone verification checklist](Docs/Portfolio/SCREENSHOT_CHECKLIST.md#fresh-clone-verification).
 
 ## Terrain architecture
 
