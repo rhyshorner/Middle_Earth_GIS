@@ -4,6 +4,18 @@ Middle_Earth_GIS is a Unity prototype that streams multi-resolution terrain as a
 
 The long-term vision is a digital Middle-earth GIS that represents terrain, settlements, roads, regions, history, and lore as interconnected, searchable geospatial data.
 
+## Terrain demo
+
+![Unity Game view with detailed green hills beside broad red terrain facets](Docs/Portfolio/Screenshots/terrain-mixed-resolution.png)
+
+*The debug colours identify the elevation datasets. Green uses 1 m sample
+spacing and red uses 256 m sample spacing. Both use 256 m square tiles.*
+
+![Unity Scene view with tightly packed terrain triangles on the left and large, sparse triangles on the right](Docs/Portfolio/Screenshots/terrain-wireframe.png)
+
+*The wireframe shows how the two sample spacings produce different mesh
+densities on the shared grid.*
+
 ## Project status
 
 - **Implemented terrain demo.** Camera-driven tile loading and unloading, priority-based dataset selection, and runtime generation of terrain meshes and colliders.
@@ -26,8 +38,7 @@ The project uses C# and [Unity 6.4, version 6000.4.9f1](UnityProject/Fantasy_Wor
    `SampleScene` is a Unity template scene and does not contain the terrain demo.
 
 The synthetic terrain fixtures are committed under `Assets/Data/Terrain`. No
-terrain generation is required. Green marks the 1 m dataset and red marks the
-256 m dataset.
+terrain generation is required.
 
 The fly camera uses Unity's legacy Input API. The project already has **Active
 Input Handling** set to **Both** in **Edit > Project Settings > Player**.
@@ -40,7 +51,8 @@ Input Handling** set to **Both** in **Edit > Project Settings > Player**.
 | Left Shift | Fly faster |
 | R | Reset the camera position |
 
-For the first Editor run, use the portfolio
+A fresh GitHub checkout successfully launched the terrain demo in
+`StartupScene` with Unity `6000.4.9f1`. Follow the portfolio
 [fresh-clone verification checklist](Docs/Portfolio/SCREENSHOT_CHECKLIST.md#fresh-clone-verification).
 
 ## Terrain architecture
